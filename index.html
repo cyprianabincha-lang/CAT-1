@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url("hcxf-main-header (1).jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="password"] {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        input[type="submit"] {
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        input[type="submit"]:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        </style> 
+
+
+
+
+
+
+
+</head>
+
+
+<body>
+    <div class="container">
+    <h1><b>HEALTH LOGIN PAGE</b></h1>
+
+    <form >
+        <label for="name">Name:</label>
+        <input type="text" id="name"  placeholder="Enter your name" required><br><br>
+
+        <label for="username">Username:</label>
+        <input type="text" id="username"  placeholder="Enter your username" required><br><br>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" placeholder="enter your password"><br><br>
+
+        <input type="submit" value="Login">
+    </form>
+    </div>
+    <script>
+    document.querySelector('form').addEventListener('submit', function(event) {
+        event.preventDefault(); // stop form from submitting normally
+
+        var name = document.getElementById('name').value.trim();
+        var username = document.getElementById('username').value.trim();
+        var password = document.getElementById('password').value.trim();
+
+        if (name === '' || username === '' || password === '') {
+            alert('Please fill in all fields.');
+            return;
+        }
+
+        // Reserved users
+        const users = [
+            {name: "John", username: "john123", password: "pass123"},
+            {name: "Mary", username: "mary456", password: "pass456"},
+            {name: "Admin", username: "admin", password: "admin123"}
+        ];
+
+        // Check if entered credentials match any user
+        const validUser = users.find(user =>
+            user.name === name &&
+            user.username === username &&
+            user.password === password
+        );
+
+        if (validUser) {
+            // Redirect to homepage
+            window.location.href = "home.html";
+        } else {
+            alert("Invalid login details");
+        }
+    });
+    </script>
+</body>
+
+</html>
