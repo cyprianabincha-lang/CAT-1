@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet Tracker - Nutrition Calculator</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.secondary {
+            background-color: var(--primary-color);
+        }
+
+        .btn.secondary:hover {
+            background-color: #1a252f;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .metric-unit {
+            font-size: 0.8rem;
+            color: #888;
+            margin-left: 0.5rem;
+        }
+
+        .recommendations {
+            margin-top: 2rem;
+        }
+
+        .recommendation-item {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .recommendation-item.warning {
+            border-left-color: var(--accent-color);
+        }
+
+        .recommendation-item h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .recommendation-item p {
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.warning {
+            background-color: var(--accent-color);
+        }
+
+        .progress-fill.success {
+            background-color: var(--success-color);
+        }
+
+        .daily-goal {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Diet Tracker</h1>
+            <p class="subtitle">Track your daily nutrition intake and get personalized recommendations</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2>Input Your Daily Intake</h2>
+                <form id="dietForm">
+                    <div class="form-group">
+                        <label for="vegetables">Vegetables (grams)</label>
+                        <input type="number" id="vegetables" name="vegetables" min="0" step="1" placeholder="Enter grams of vegetables">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fruits">Fruits (count)</label>
+                        <input type="number" id="fruits" name="fruits" min="0" step="1" placeholder="Enter number of fruits">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="carbs">Carbohydrates (grams)</label>
+                        <input type="number" id="carbs" name="carbs" min="0" step="1" placeholder="Enter grams of carbohydrates">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="protein">Protein (grams)</label>
+                        <input type="number" id="protein" name="protein" min="0" step="1" placeholder="Enter grams of protein">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fats">Fats (grams)</label>
+                        <input type="number" id="fats" name="fats" min="0" step="1" placeholder="Enter grams of fats">
+                    </div>
+
+                    <button type="submit" class="btn">Calculate Nutrition</button>
+                    <button type="button" class="btn secondary" id="resetBtn" style="margin-top: 1rem;">Reset Form</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Daily Goals</h2>
+                <div class="daily-goal">
+                    <span>Vegetables: 400g</span>
+                    <span id="vegProgressText">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="vegProgress"></div>
+                </div>
+                
+                <div class="daily-goal" style="margin-top: 1.5rem;">
+                    <span>Fruits: 2 servings</span>
+                    <span id="fruitProgressText">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="fruitProgress"></div>
+                </div>
+                
+                <div class="daily-goal" style="margin-top: 1.5rem;">
+                    <span>Protein: 50g</span>
+                    <span id="proteinProgressText">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="proteinProgress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results" id="resultsSection" style="display: none;">
+            <div class="metric-card">
+                <h3>Total Calories</h3>
+                <div class="metric-value" id="totalCalories">0<span class="metric-unit">kcal</span></div>
+            </div>
+            
+            <div class="metric-card">
+                <h3>Macronutrient Ratio</h3>
+                <div class="metric-value" id="macroRatio">0:0:0</div>
+            </div>
+            
+            <div class="metric-card">
+                <h3>Protein Quality</h3>
+                <div class="metric-value" id="proteinQuality">Good</div>
+            </div>
+            
+            <div class="metric-card">
+                <h3>Nutrition Score</h3>
+                <div class="metric-value" id="nutritionScore">0<span class="metric-unit">/100</span></div>
+            </div>
+        </div>
+
+        <div class="recommendations" id="recommendationsSection" style="display: none;">
+            <h2 style="margin-bottom: 1rem; color: var(--primary-color);">Personalized Recommendations</h2>
+            <div id="recommendationsList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Nutrition constants (approximate values per gram)
+        const CALORIES_PER_GRAM = {
+            carbs: 4,
+            protein: 4,
+            fats: 9
+        };
+
+        // Daily goals
+        const DAILY_GOALS = {
+            vegetables: 400, // grams
+            fruits: 2, // servings
+            protein: 50 // grams
+        };
+
+        // Form elements
+        const form = document.getElementById('dietForm');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const recommendationsSection = document.getElementById('recommendationsSection');
+        const recommendationsList = document.getElementById('recommendationsList');
+
+        // Progress bar elements
+        const vegProgress = document.getElementById('vegProgress');
+        const fruitProgress = document.getElementById('fruitProgress');
+        const proteinProgress = document.getElementById('proteinProgress');
+        const vegProgressText = document.getElementById('vegProgressText');
+        const fruitProgressText = document.getElementById('fruitProgressText');
+        const proteinProgressText = document.getElementById('proteinProgressText');
+
+        // Result elements
+        const totalCaloriesEl = document.getElementById('totalCalories');
+        const macroRatioEl = document.getElementById('macroRatio');
+        const proteinQualityEl = document.getElementById('proteinQuality');
+        const nutritionScoreEl = document.getElementById('nutritionScore');
+
+        // Event listeners
+        form.addEventListener('submit', calculateNutrition);
+        resetBtn.addEventListener('click', resetForm);
+
+        function calculateNutrition(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const vegetables = parseFloat(document.getElementById('vegetables').value) || 0;
+            const fruits = parseFloat(document.getElementById('fruits').value) || 0;
+            const carbs = parseFloat(document.getElementById('carbs').value) || 0;
+            const protein = parseFloat(document.getElementById('protein').value) || 0;
+            const fats = parseFloat(document.getElementById('fats').value) || 0;
+
+            // Calculate total calories
+            const totalCalories = (carbs * CALORIES_PER_GRAM.carbs) + 
+                                 (protein * CALORIES_PER_GRAM.protein) + 
+                                 (fats * CALORIES_PER_GRAM.fats);
+
+            // Calculate macro ratio (carbs:protein:fats)
+            const totalMacros = carbs + protein + fats;
+            let macroRatio = "0:0:0";
+            if (totalMacros > 0) {
+                const carbRatio = Math.round((carbs / totalMacros) * 10);
+                const proteinRatio = Math.round((protein / totalMacros) * 10);
+                const fatRatio = Math.round((fats / totalMacros) * 10);
+                macroRatio = `${carbRatio}:${proteinRatio}:${fatRatio}`;
+            }
+
+            // Calculate protein quality (based on protein intake relative to carbs and fats)
+            let proteinQuality = "Poor";
+            if (protein >= 50 && protein >= carbs * 0.5) {
+                proteinQuality = "Excellent";
+            } else if (protein >= 30) {
+                proteinQuality = "Good";
+            } else if (protein >= 20) {
+                proteinQuality = "Fair";
+            }
+
+            // Calculate nutrition score (0-100)
+            let score = 0;
+            
+            // Vegetables score (25 points)
+            const vegScore = Math.min(25, (vegetables / DAILY_GOALS.vegetables) * 25);
+            score += vegScore;
+            
+            // Fruits score (25 points)
+            const fruitScore = Math.min(25, (fruits / DAILY_GOALS.fruits) * 25);
+            score += fruitScore;
+            
+            // Protein score (25 points)
+            const proteinScore = Math.min(25, (protein / DAILY_GOALS.protein) * 25);
+            score += proteinScore;
+            
+            // Balance score (25 points) - based on macro distribution
+            const balanceScore = calculateBalanceScore(carbs, protein, fats);
+            score += balanceScore;
+
+            // Update UI
+            totalCaloriesEl.textContent = Math.round(totalCalories);
+            macroRatioEl.textContent = macroRatio;
+            proteinQualityEl.textContent = proteinQuality;
+            nutritionScoreEl.textContent = Math.round(score);
+
+            // Update progress bars
+            updateProgressBars(vegetables, fruits, protein);
+
+            // Generate recommendations
+            generateRecommendations(vegetables, fruits, carbs, protein, fats, totalCalories);
+
+            // Show results
+            resultsSection.style.display = 'grid';
+            recommendationsSection.style.display = 'block';
+        }
+
+        function calculateBalanceScore(carbs, protein, fats) {
+            const total = carbs + protein + fats;
+            if (total === 0) return 0;
+
+            const carbRatio = carbs / total;
+            const proteinRatio = protein / total;
+            const fatRatio = fats / total;
+
+            // Ideal ratios: 40% carbs, 30% protein, 30% fats
+            const idealCarb = 0.4;
+            const idealProtein = 0.3;
+            const idealFat = 0.3;
+
+            const carbDiff = Math.abs(carbRatio - idealCarb);
+            const proteinDiff = Math.abs(proteinRatio - idealProtein);
+            const fatDiff = Math.abs(fatRatio - idealFat);
+
+            // Calculate deviation (lower is better)
+            const totalDeviation = carbDiff + proteinDiff + fatDiff;
+            
+            // Convert to score (0-25)
+            return Math.max(0, 25 - (totalDeviation * 25));
+        }
+
+        function updateProgressBars(vegetables, fruits, protein) {
+            // Vegetables progress
+            const vegPercent = Math.min(100, (vegetables / DAILY_GOALS.vegetables) * 100);
+            vegProgress.style.width = vegPercent + '%';
+            vegProgressText.textContent = Math.round(vegPercent) + '%';
+            vegProgress.className = 'progress-fill ' + (vegPercent >= 100 ? 'success' : '');
+
+            // Fruits progress
+            const fruitPercent = Math.min(100, (fruits / DAILY_GOALS.fruits) * 100);
+            fruitProgress.style.width = fruitPercent + '%';
+            fruitProgressText.textContent = Math.round(fruitPercent) + '%';
+            fruitProgress.className = 'progress-fill ' + (fruitPercent >= 100 ? 'success' : '');
+
+            // Protein progress
+            const proteinPercent = Math.min(100, (protein / DAILY_GOALS.protein) * 100);
+            proteinProgress.style.width = proteinPercent + '%';
+            proteinProgressText.textContent = Math.round(proteinPercent) + '%';
+            proteinProgress.className = 'progress-fill ' + (proteinPercent >= 100 ? 'success' : '');
+        }
+
+        function generateRecommendations(vegetables, fruits, carbs, protein, fats, totalCalories) {
+            recommendationsList.innerHTML = '';
+            const recommendations = [];
+
+            // Calorie recommendations
+            if (totalCalories < 1200) {
+                recommendations.push({
+                    type: 'warning',
+                    title: 'Low Calorie Intake',
+                    text: 'Your calorie intake is quite low. Consider increasing your intake to meet your energy needs.'
+                });
+            } else if (totalCalories > 2500) {
+                recommendations.push({
+                    type: 'warning',
+                    title: 'High Calorie Intake',
+                    text: 'Your calorie intake is high. Consider reducing portion sizes or choosing lower-calorie options.'
+                });
+            }
+
+            // Vegetable recommendations
+            if (vegetables < 200) {
+                recommendations.push({
+                    type: 'warning',
+                    title: 'Increase Vegetable Intake',
+                    text: 'Try to include more vegetables in your meals. Aim for at least 400g per day for optimal nutrition.'
+                });
+            }
+
+            // Fruit recommendations
+            if (fruits < 1) {
+                recommendations.push({
+                    type: 'warning',
+                    title: 'Include More Fruits',
+                    text: 'Try to eat at least 2 servings of fruit daily for essential vitamins and fiber.'
+                });
+            }
+
+            // Protein recommendations
+            if (protein < 30) {
+                recommendations.push({
+                    type: 'warning',
+                    title: 'Increase Protein Intake',
+                    text: 'Consider adding more protein sources like lean meats, legumes, or dairy to support muscle health.'
+                });
+            }
+
+            // Macro balance recommendations
+            const totalMacros = carbs + protein + fats;
+            if (totalMacros > 0) {
+                const carbRatio = carbs / totalMacros;
+                const proteinRatio = protein / totalMacros;
+                const fatRatio = fats / totalMacros;
+
+                if (carbRatio > 0.6) {
+                    recommendations.push({
+                        type: 'warning',
+                        title: 'Reduce Simple Carbohydrates',
