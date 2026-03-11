@@ -111,16 +111,16 @@ document.getElementById("healthForm").addEventListener("submit", function(event)
     let pressups = Number(document.getElementById("pressups").value);
     let pushups = Number(document.getElementById("pushups").value);
 
-    if ((pushups < 3 || pressups < 3) && km < 5) {
-        alert("There is need to improve");
+    if ((pushups > 3 || pressups > 3) && km > 5) {
+        Window.location.href = 'diet.html';
     } 
     else {
-        alert("Great!.");
+        alert("Need to improve your physical health! Try running more kilometers and doing more press ups and push ups.");
     }
 });
-
- window.location.href = "diet.html";
 </script>
+
+
 
 </body>
 </html>
